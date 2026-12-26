@@ -571,13 +571,22 @@ def clear() -> None:
 
 def _interpret_color(color: int | tuple[int, int, int] | str, offset: int = 0) -> str:
     if isinstance(color, int):
+        if not 0 <= color <= 255:
+            raise ValueError(
+                _("Color index must be between 0 and 255, got {colour!r}").format(
+                    colour=color
+                )
+            )
         return f"{38 + offset};5;{color:d}"
 
     if isinstance(color, (tuple, list)):
         r, g, b = color
         return f"{38 + offset};2;{r:d};{g:d};{b:d}"
 
-    return str(_ansi_colors[color] + offset)
+    try:
+        return str(_ansi_colors[color] + offset)
+    except KeyError:
+        raise ValueError(_("Unknown color {colour!r}").format(colour=color)) from None
 
 
 def style(
@@ -675,17 +684,11 @@ def style(
 
     bits = []
 
-    if fg:
-        try:
-            bits.append(f"\033[{_interpret_color(fg)}m")
-        except KeyError:
-            raise TypeError(_("Unknown color {colour!r}").format(colour=fg)) from None
+    if fg is not None:
+        bits.append(f"\033[{_interpret_color(fg)}m")
 
-    if bg:
-        try:
-            bits.append(f"\033[{_interpret_color(bg, 10)}m")
-        except KeyError:
-            raise TypeError(_("Unknown color {colour!r}").format(colour=bg)) from None
+    if bg is not None:
+        bits.append(f"\033[{_interpret_color(bg, 10)}m")
 
     if bold is not None:
         bits.append(f"\033[{1 if bold else 22}m")
