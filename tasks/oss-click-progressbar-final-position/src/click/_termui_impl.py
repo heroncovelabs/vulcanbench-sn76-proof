@@ -153,9 +153,19 @@ class ProgressBar(t.Generic[V]):
         # twice works and does "what you want".
         return next(iter(self))
 
+    def _flush_pending_steps(self) -> None:
+        # Steps accumulated below update_min_steps have not been applied to
+        # pos yet. Apply them so the bar lands on its final position.
+        if self._completed_intervals:
+            self.make_step(self._completed_intervals)
+            self._completed_intervals = 0
+
     def render_finish(self) -> None:
         if self.hidden or not self._is_atty:
             return
+        if self._completed_intervals:
+            self._flush_pending_steps()
+            self.render_progress()
         self.file.write(AFTER_BAR)
         self.file.flush()
 
@@ -348,6 +358,7 @@ class ProgressBar(t.Generic[V]):
             self._completed_intervals = 0
 
     def finish(self) -> None:
+        self._flush_pending_steps()
         self.eta_known = False
         self.current_item = None
         self.finished = True
