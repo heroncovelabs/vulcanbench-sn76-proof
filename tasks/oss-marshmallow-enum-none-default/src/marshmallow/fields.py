@@ -1929,6 +1929,9 @@ class Enum(Field[_EnumT]):
     If it is `True`, they are (de)serialized by value using `marshmallow.fields.Raw`.
     If it is a field instance or class, they are (de)serialized by value using this field.
 
+    If enum members are (de)serialized by value, one of them has the value `None`, and
+    ``allow_none`` is unset, `allow_none` is implicitly set to ``True``.
+
     .. versionadded:: 3.18.0
     """
 
@@ -1968,6 +1971,10 @@ class Enum(Field[_EnumT]):
             self.choices_text = ", ".join(
                 str(self.field._serialize(m.value, None, None)) for m in enum
             )
+            # If allow_none was not explicitly provided and the enum has a member
+            # whose value is None, None should be considered valid by default.
+            if kwargs.get("allow_none") is None and any(m.value is None for m in enum):
+                self.allow_none = True
 
     def _serialize(
         self, value: _EnumT | None, attr: str | None, obj: typing.Any, **kwargs
