@@ -2344,10 +2344,12 @@ class numeric_range(Sequence):
             if empty_self or empty_other:
                 return empty_self and empty_other  # True if both empty
             else:
+                # For a single-element range the step is irrelevant, as with
+                # the built-in range().
                 return (
                     self._start == other._start
-                    and self._step == other._step
                     and self._get_by_index(-1) == other._get_by_index(-1)
+                    and (len(self) == 1 or self._step == other._step)
                 )
         else:
             return False
@@ -2370,6 +2372,8 @@ class numeric_range(Sequence):
 
     def __hash__(self):
         if self:
+            if len(self) == 1:
+                return hash((self._start, self._get_by_index(-1)))
             return hash((self._start, self._get_by_index(-1), self._step))
         else:
             return self._EMPTY_HASH
