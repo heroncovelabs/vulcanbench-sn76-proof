@@ -4008,6 +4008,16 @@ class Generator:
     def fromiso8601timestamp_sql(self, expression: exp.FromISO8601Timestamp) -> str:
         return self.sql(exp.cast(expression.this, exp.DType.TIMESTAMPTZ))
 
+    def fromiso8601timestampnanos_sql(self, expression: exp.FromISO8601TimestampNanos) -> str:
+        from sqlglot.dialects.athena import Athena
+        from sqlglot.dialects.presto import Presto
+
+        # Presto-family engines support the function natively
+        if isinstance(self.dialect, (Presto, Athena)):
+            return self.function_fallback_sql(expression)
+
+        return self.sql(exp.cast(expression.this, exp.DType.TIMESTAMPTZ))
+
     def add_sql(self, expression: exp.Add) -> str:
         return self.binary(expression, "+")
 
