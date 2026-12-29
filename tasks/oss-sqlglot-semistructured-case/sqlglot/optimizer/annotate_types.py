@@ -518,8 +518,11 @@ class TypeAnnotator:
                 else:
                     self._set_type(expr, exp.DType.UNKNOWN)
 
-                if expr.is_type(exp.DType.JSON) and (dot_parts := expr.meta_get("dot_parts")):
-                    # JSON dot access is case sensitive across all dialects, so we need to undo the normalization.
+                if expr.is_type(exp.DType.JSON, exp.DType.MAP, exp.DType.VARIANT) and (
+                    dot_parts := expr.meta_get("dot_parts")
+                ):
+                    # Semi-structured (JSON, MAP, VARIANT) dot access is a case sensitive key lookup
+                    # across all dialects, so we need to undo the normalization.
                     i = iter(dot_parts)
                     parent = expr.parent
                     while isinstance(parent, exp.Dot):
