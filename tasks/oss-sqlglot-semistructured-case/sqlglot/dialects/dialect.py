@@ -791,6 +791,16 @@ class Dialect(metaclass=_Dialect):
     For example, in BigQuery the default type of the NULL value is INT64.
     """
 
+    SEMISTRUCTURED_DOT_ACCESS_TYPES: t.ClassVar[set[exp.DType]] = {
+        exp.DType.JSON,
+        exp.DType.MAP,
+        exp.DType.VARIANT,
+    }
+    """
+    Types whose dot access (e.g. `col.Key`) is a case-sensitive data lookup rather than an
+    identifier reference, so the accessed keys must not be normalized.
+    """
+
     LEAST_GREATEST_IGNORES_NULLS = True
     """
     Whether LEAST/GREATEST functions ignore NULL values, e.g:
