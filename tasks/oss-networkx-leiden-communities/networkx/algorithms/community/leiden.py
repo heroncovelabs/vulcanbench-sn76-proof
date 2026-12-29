@@ -21,7 +21,7 @@ _THETA = 0.01
 @not_implemented_for("directed")
 @py_random_state("seed")
 @nx._dispatchable(edge_attrs="weight")
-def leiden_communities(G, weight="weight", resolution=1, max_level=None, seed=None):
+def leiden_communities(G, weight=None, resolution=1, max_level=None, seed=None):
     r"""Find a best partition of `G` using Leiden Community Detection
 
     Leiden Community Detection is an algorithm to extract the community structure
@@ -72,9 +72,11 @@ def leiden_communities(G, weight="weight", resolution=1, max_level=None, seed=No
     Parameters
     ----------
     G : NetworkX graph
-    weight : string or None, optional (default="weight")
+    weight : string or None, optional (default=None)
         The name of an edge attribute that holds the numerical value
-        used as a weight. If None then each edge has weight 1.
+        used as a weight. If None then each edge has weight 1. Since the CPM
+        resolution is compared against edge weights, the default ignores edge
+        attributes so that `resolution` keeps its meaning as an edge density.
     resolution : float, optional (default=1)
         The CPM resolution :math:`\gamma`. Higher resolution favors more, smaller
         communities; lower resolution favors fewer, larger communities.
@@ -129,7 +131,7 @@ def leiden_communities(G, weight="weight", resolution=1, max_level=None, seed=No
 @not_implemented_for("directed")
 @py_random_state("seed")
 @nx._dispatchable(edge_attrs="weight")
-def leiden_partitions(G, weight="weight", resolution=1, seed=None):
+def leiden_partitions(G, weight=None, resolution=1, seed=None):
     """Yield partitions for each level of Leiden Community Detection
 
     Leiden Community Detection is an algorithm to extract the community
@@ -148,9 +150,11 @@ def leiden_partitions(G, weight="weight", resolution=1, seed=None):
     Parameters
     ----------
     G : NetworkX graph
-    weight : string or None, optional (default="weight")
+    weight : string or None, optional (default=None)
         The name of an edge attribute that holds the numerical value
-        used as a weight. If None then each edge has weight 1.
+        used as a weight. If None then each edge has weight 1. Since the CPM
+        resolution is compared against edge weights, the default ignores edge
+        attributes so that `resolution` keeps its meaning as an edge density.
     resolution : float, optional (default=1)
         The CPM resolution :math:`\\gamma`. Higher resolution favors more, smaller
         communities; lower resolution favors fewer, larger communities.
